@@ -1,0 +1,343 @@
+### Q01 SELECT + WHERE + ORDER BY : well-paid employees hired after 2022
+SELECT emp_id, emp_name, job_title, salary, hire_date
+FROM employees
+WHERE salary > 70000 AND hire_date >= '2022-01-01'
+ORDER BY salary DESC
+LIMIT 10;
++--------+----------------+-------------------+---------+------------+
+| emp_id | emp_name       | job_title         | salary  | hire_date  |
++--------+----------------+-------------------+---------+------------+
+|     29 | Aditya Rao     | QA Engineer       | 138,500 | 2025-04-20 |
+|     42 | Vivaan Pawar   | QA Engineer       | 131,000 | 2022-08-22 |
+|      7 | Meera Reddy    | QA Engineer       | 130,500 | 2024-02-01 |
+|     15 | Ananya Rao     | Software Engineer | 116,000 | 2024-01-15 |
+|      9 | Vikram Nair    | Data Analyst      | 110,000 | 2024-11-08 |
+|     17 | Diya Bhat      | Software Engineer |  92,500 | 2022-07-30 |
+|     24 | Sneha Kulkarni | Sales Executive   |  85,500 | 2022-12-10 |
+|     53 | Anil Gowda     | Data Analyst      |  79,000 | 2025-09-02 |
+|     51 | Lakshmi Nair   | QA Engineer       |  78,000 | 2023-12-08 |
+|     46 | Rizwan Sharma  | Data Analyst      |  76,500 | 2023-02-28 |
++--------+----------------+-------------------+---------+------------+
+10 row(s) returned in 0.1 ms
+
+### Q02 WHERE vs HAVING : departments with average salary above 60,000
+SELECT dept_id, COUNT(*) AS headcount, ROUND(AVG(salary), 2) AS avg_salary
+FROM employees
+WHERE dept_id IS NOT NULL
+GROUP BY dept_id
+HAVING AVG(salary) > 60000
+ORDER BY avg_salary DESC;
++---------+-----------+------------+
+| dept_id | headcount | avg_salary |
++---------+-----------+------------+
+|       1 |        16 | 101,406.25 |
+|       4 |         6 |  73,666.67 |
+|       5 |         3 |     72,500 |
++---------+-----------+------------+
+3 row(s) returned in 0.1 ms
+
+### Q03 GROUP BY + SUM / AVG / MIN / MAX : salary statistics per department
+SELECT d.dept_name,
+       COUNT(e.emp_id)      AS headcount,
+       SUM(e.salary)        AS total_payroll,
+       ROUND(AVG(e.salary)) AS avg_salary,
+       MIN(e.salary)        AS min_salary,
+       MAX(e.salary)        AS max_salary
+FROM employees e
+INNER JOIN departments d ON d.dept_id = e.dept_id
+GROUP BY d.dept_name
+ORDER BY total_payroll DESC;
++------------------+-----------+---------------+------------+------------+------------+
+| dept_name        | headcount | total_payroll | avg_salary | min_salary | max_salary |
++------------------+-----------+---------------+------------+------------+------------+
+| Engineering      |        16 |     1,622,500 |    101,406 |     59,000 |    140,000 |
+| Sales            |        13 |       765,000 |     58,846 |     35,000 |     90,000 |
+| Finance          |         6 |       442,000 |     73,667 |     49,000 |    110,000 |
+| Customer Support |        10 |       442,000 |     44,200 |     25,000 |     55,000 |
+| Human Resources  |         6 |       355,000 |     59,167 |     44,000 |     80,000 |
+| Marketing        |         3 |       217,500 |     72,500 |     60,500 |     95,000 |
++------------------+-----------+---------------+------------+------------+------------+
+6 row(s) returned in 0.1 ms
+
+### Q04 INNER JOIN : employees with their department and location
+SELECT e.emp_id, e.emp_name, e.job_title, d.dept_name, d.location
+FROM employees e
+INNER JOIN departments d ON d.dept_id = e.dept_id
+ORDER BY d.dept_name, e.emp_name
+LIMIT 12;
++--------+-----------------+-----------------------+------------------+-----------+
+| emp_id | emp_name        | job_title             | dept_name        | location  |
++--------+-----------------+-----------------------+------------------+-----------+
+|     56 | Imran Shetty    | Support Associate     | Customer Support | Hubballi  |
+|     47 | Lakshmi Joshi   | Support Associate     | Customer Support | Hubballi  |
+|     50 | Lakshmi Patil   | Support Associate     | Customer Support | Hubballi  |
+|     32 | Neha Kulkarni   | Support Associate     | Customer Support | Hubballi  |
+|     48 | Rohan Reddy     | Support Lead          | Customer Support | Hubballi  |
+|      6 | Suresh Bhat     | Customer Support Head | Customer Support | Hubballi  |
+|     59 | Vikram Menon    | Support Associate     | Customer Support | Hubballi  |
+|     25 | Vivaan Kulkarni | Support Associate     | Customer Support | Hubballi  |
+|     37 | Vivaan Mehta    | Support Lead          | Customer Support | Hubballi  |
+|     21 | Zoya Menon      | Support Lead          | Customer Support | Hubballi  |
+|     33 | Aditya Khan     | Software Engineer     | Engineering      | Bengaluru |
+|     29 | Aditya Rao      | QA Engineer           | Engineering      | Bengaluru |
++--------+-----------------+-----------------------+------------------+-----------+
+12 row(s) returned in 0.2 ms
+
+### Q05 LEFT JOIN : employees who are not assigned to any department
+SELECT e.emp_id, e.emp_name, e.job_title, COALESCE(d.dept_name, 'Unassigned') AS dept_name
+FROM employees e
+LEFT JOIN departments d ON d.dept_id = e.dept_id
+WHERE d.dept_id IS NULL;
++--------+----------------+-----------------+------------+
+| emp_id | emp_name       | job_title       | dept_name  |
++--------+----------------+-----------------+------------+
+|      7 | Meera Reddy    | QA Engineer     | Unassigned |
+|     11 | Diya Gowda     | HR Executive    | Unassigned |
+|     19 | Aditya Singh   | Accountant      | Unassigned |
+|     26 | Arjun Kulkarni | Account Manager | Unassigned |
+|     28 | Aditya Mehta   | QA Engineer     | Unassigned |
+|     34 | Pooja Pawar    | Data Analyst    | Unassigned |
++--------+----------------+-----------------+------------+
+6 row(s) returned in 0.1 ms
+
+### Q06 RIGHT JOIN : departments that have no employees
+SELECT d.dept_id, d.dept_name, d.location
+FROM employees e
+RIGHT JOIN departments d ON d.dept_id = e.dept_id
+WHERE e.emp_id IS NULL;
++---------+-----------+----------+
+| dept_id | dept_name | location |
++---------+-----------+----------+
+|       7 | Legal     | Delhi    |
++---------+-----------+----------+
+1 row(s) returned in 0.1 ms
+
+### Q07 SELF JOIN : each employee with their manager's name
+SELECT e.emp_name AS employee, e.job_title, m.emp_name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.emp_id = e.manager_id
+ORDER BY e.emp_id
+LIMIT 10;
++---------------+-----------------------+-------------+
+| employee      | job_title             | manager     |
++---------------+-----------------------+-------------+
+| Kavya Desai   | Engineering Head      | NULL        |
+| Fatima Shaikh | Sales Head            | Kavya Desai |
+| Meera Pawar   | Human Resources Head  | Kavya Desai |
+| Fatima Shetty | Finance Head          | Kavya Desai |
+| Sneha Rao     | Marketing Head        | Kavya Desai |
+| Suresh Bhat   | Customer Support Head | Kavya Desai |
+| Meera Reddy   | QA Engineer           | Kavya Desai |
+| Aarav Menon   | Marketing Executive   | Sneha Rao   |
+| Vikram Nair   | Data Analyst          | Kavya Desai |
+| Isha Sharma   | Recruiter             | Meera Pawar |
++---------------+-----------------------+-------------+
+10 row(s) returned in 0.1 ms
+
+### Q08 Subquery in WHERE : employees earning more than the company average
+SELECT emp_name, job_title, salary,
+       (SELECT ROUND(AVG(salary)) FROM employees) AS company_avg
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees)
+ORDER BY salary DESC
+LIMIT 10;
++---------------+-------------------+---------+-------------+
+| emp_name      | job_title         | salary  | company_avg |
++---------------+-------------------+---------+-------------+
+| Kavya Desai   | Engineering Head  | 140,000 |      72,617 |
+| Aditya Rao    | QA Engineer       | 138,500 |      72,617 |
+| Vivaan Pawar  | QA Engineer       | 131,000 |      72,617 |
+| Meera Reddy   | QA Engineer       | 130,500 |      72,617 |
+| Aditya Khan   | Software Engineer | 123,500 |      72,617 |
+| Rizwan Rao    | Senior Engineer   | 121,500 |      72,617 |
+| Ananya Rao    | Software Engineer | 116,000 |      72,617 |
+| Aditya Mehta  | QA Engineer       | 114,000 |      72,617 |
+| Fatima Shetty | Finance Head      | 110,000 |      72,617 |
+| Vikram Nair   | Data Analyst      | 110,000 |      72,617 |
++---------------+-------------------+---------+-------------+
+10 row(s) returned in 0.2 ms
+
+### Q09 Correlated subquery : highest paid employee in each department
+SELECT d.dept_name, e.emp_name, e.salary
+FROM employees e
+INNER JOIN departments d ON d.dept_id = e.dept_id
+WHERE e.salary = (SELECT MAX(e2.salary) FROM employees e2 WHERE e2.dept_id = e.dept_id)
+ORDER BY e.salary DESC;
++------------------+---------------+---------+
+| dept_name        | emp_name      | salary  |
++------------------+---------------+---------+
+| Engineering      | Kavya Desai   | 140,000 |
+| Finance          | Fatima Shetty | 110,000 |
+| Marketing        | Sneha Rao     |  95,000 |
+| Sales            | Fatima Shaikh |  90,000 |
+| Human Resources  | Meera Pawar   |  80,000 |
+| Customer Support | Suresh Bhat   |  55,000 |
++------------------+---------------+---------+
+6 row(s) returned in 0.3 ms
+
+### Q10 Subquery with IN : employees working on at least one Engineering project
+SELECT e.emp_id, e.emp_name, e.job_title
+FROM employees e
+WHERE e.emp_id IN (
+      SELECT a.emp_id
+      FROM assignments a
+      WHERE a.project_id IN (SELECT project_id FROM projects WHERE dept_id = 1)
+)
+ORDER BY e.emp_id
+LIMIT 10;
++--------+----------------+-----------------------+
+| emp_id | emp_name       | job_title             |
++--------+----------------+-----------------------+
+|      1 | Kavya Desai    | Engineering Head      |
+|      2 | Fatima Shaikh  | Sales Head            |
+|      6 | Suresh Bhat    | Customer Support Head |
+|     12 | Rahul Kulkarni | Sales Lead            |
+|     13 | Zoya Pawar     | Sales Executive       |
+|     14 | Rohan Mehta    | QA Engineer           |
+|     16 | Deepak Nair    | QA Engineer           |
+|     19 | Aditya Singh   | Accountant            |
+|     22 | Rizwan Rao     | Senior Engineer       |
+|     23 | Aditya Gowda   | Financial Analyst     |
++--------+----------------+-----------------------+
+10 row(s) returned in 0.1 ms
+
+### Q11 Multi-table JOIN + SUM : total hours per project
+SELECT p.project_name, d.dept_name,
+       COUNT(DISTINCT a.emp_id) AS people,
+       SUM(a.hours_worked)      AS total_hours
+FROM projects p
+INNER JOIN departments d ON d.dept_id = p.dept_id
+LEFT JOIN  assignments a ON a.project_id = p.project_id
+GROUP BY p.project_name, d.dept_name
+ORDER BY total_hours DESC;
++---------------------+------------------+--------+-------------+
+| project_name        | dept_name        | people | total_hours |
++---------------------+------------------+--------+-------------+
+| Mobile App          | Engineering      |     15 |        3430 |
+| Customer Portal     | Engineering      |     11 |        2576 |
+| Data Warehouse      | Engineering      |     11 |        2057 |
+| Festive Campaign    | Marketing        |      8 |        1930 |
+| Q4 Sales Drive      | Sales            |     10 |        1927 |
+| Helpdesk Automation | Customer Support |      9 |        1827 |
+| Cloud Migration     | Engineering      |      7 |        1740 |
+| Budget Audit        | Finance          |      9 |        1688 |
+| Talent Hiring 2025  | Human Resources  |      8 |        1204 |
+| Brand Refresh       | Marketing        |      4 |         456 |
++---------------------+------------------+--------+-------------+
+10 row(s) returned in 0.2 ms
+
+### Q12 NULL handling : total compensation with COALESCE
+SELECT emp_name, salary, commission,
+       salary + commission                  AS wrong_total_null_issue,
+       salary + COALESCE(commission, 0)     AS total_compensation
+FROM employees
+WHERE dept_id = 2
+ORDER BY emp_id
+LIMIT 10;
++----------------+--------+------------+------------------------+--------------------+
+| emp_name       | salary | commission | wrong_total_null_issue | total_compensation |
++----------------+--------+------------+------------------------+--------------------+
+| Fatima Shaikh  | 90,000 |       NULL |                   NULL |             90,000 |
+| Rahul Kulkarni | 42,500 |      9,000 |                 51,500 |             51,500 |
+| Zoya Pawar     | 46,500 |      3,500 |                 50,000 |             50,000 |
+| Rohan Nair     | 35,000 |      4,000 |                 39,000 |             39,000 |
+| Neha Gowda     | 64,000 |       NULL |                   NULL |             64,000 |
+| Sneha Kulkarni | 85,500 |      2,000 |                 87,500 |             87,500 |
+| Neha Desai     | 37,500 |      5,500 |                 43,000 |             43,000 |
+| Meera Rao      | 50,000 |      4,000 |                 54,000 |             54,000 |
+| Lakshmi Hegde  | 86,000 |       NULL |                   NULL |             86,000 |
+| Lakshmi Joshi  | 38,000 |      9,000 |                 47,000 |             47,000 |
++----------------+--------+------------+------------------------+--------------------+
+10 row(s) returned in 0.1 ms
+
+### Q13 NULL handling : counting NULL vs NOT NULL values
+SELECT COUNT(*)                                         AS total_employees,
+       COUNT(commission)                                AS with_commission,
+       SUM(CASE WHEN commission IS NULL THEN 1 ELSE 0 END) AS without_commission,
+       SUM(CASE WHEN dept_id    IS NULL THEN 1 ELSE 0 END) AS no_department
+FROM employees;
++-----------------+-----------------+--------------------+---------------+
+| total_employees | with_commission | without_commission | no_department |
++-----------------+-----------------+--------------------+---------------+
+|              60 |              10 |                 50 |             6 |
++-----------------+-----------------+--------------------+---------------+
+1 row(s) returned in 0.1 ms
+
+### Q14 Window function : salary rank inside each department
+SELECT d.dept_name, e.emp_name, e.salary,
+       RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS dept_rank
+FROM employees e
+INNER JOIN departments d ON d.dept_id = e.dept_id
+ORDER BY d.dept_name, dept_rank
+LIMIT 12;
++------------------+-----------------+---------+-----------+
+| dept_name        | emp_name        | salary  | dept_rank |
++------------------+-----------------+---------+-----------+
+| Customer Support | Suresh Bhat     |  55,000 |         1 |
+| Customer Support | Zoya Menon      |  54,000 |         2 |
+| Customer Support | Lakshmi Joshi   |  54,000 |         2 |
+| Customer Support | Vivaan Kulkarni |  49,000 |         4 |
+| Customer Support | Lakshmi Patil   |  47,000 |         5 |
+| Customer Support | Rohan Reddy     |  46,000 |         6 |
+| Customer Support | Vivaan Mehta    |  38,500 |         7 |
+| Customer Support | Neha Kulkarni   |  38,000 |         8 |
+| Customer Support | Vikram Menon    |  35,500 |         9 |
+| Customer Support | Imran Shetty    |  25,000 |        10 |
+| Engineering      | Kavya Desai     | 140,000 |         1 |
+| Engineering      | Aditya Rao      | 138,500 |         2 |
++------------------+-----------------+---------+-----------+
+12 row(s) returned in 0.3 ms
+
+### Q15 CREATE VIEW : department summary
+CREATE VIEW v_dept_summary AS
+SELECT d.dept_id, d.dept_name, d.location,
+       COUNT(e.emp_id)                    AS headcount,
+       COALESCE(ROUND(AVG(e.salary)), 0)  AS avg_salary,
+       COALESCE(SUM(e.salary), 0)         AS total_payroll
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.dept_name, d.location;
+-> Statement completed.
+
+### Q16 Using the view : departments ordered by payroll
+SELECT * FROM v_dept_summary ORDER BY total_payroll DESC;
++---------+------------------+-----------+-----------+------------+---------------+
+| dept_id | dept_name        | location  | headcount | avg_salary | total_payroll |
++---------+------------------+-----------+-----------+------------+---------------+
+|       1 | Engineering      | Bengaluru |        16 |    101,406 |     1,622,500 |
+|       2 | Sales            | Mumbai    |        13 |     58,846 |       765,000 |
+|       4 | Finance          | Mumbai    |         6 |     73,667 |       442,000 |
+|       6 | Customer Support | Hubballi  |        10 |     44,200 |       442,000 |
+|       3 | Human Resources  | Pune      |         6 |     59,167 |       355,000 |
+|       5 | Marketing        | Delhi     |         3 |     72,500 |       217,500 |
+|       7 | Legal            | Delhi     |         0 |          0 |             0 |
++---------+------------------+-----------+-----------+------------+---------------+
+7 row(s) returned in 0.2 ms
+
+### Q17 Optimization BEFORE index : full table SCAN on assignments
+EXPLAIN QUERY PLAN
+SELECT * FROM assignments WHERE emp_id = 10;
++----+--------+---------+------------------+
+| id | parent | notused | detail           |
++----+--------+---------+------------------+
+|  2 |      0 |       0 | SCAN assignments |
++----+--------+---------+------------------+
+1 row(s) returned in 0.1 ms
+
+### Q18 Create indexes on foreign-key / filter columns
+CREATE INDEX idx_assign_emp ON assignments(emp_id);
+-> Statement completed.
+
+### Q19 Create index on employees(dept_id)
+CREATE INDEX idx_emp_dept ON employees(dept_id);
+-> Statement completed.
+
+### Q20 Optimization AFTER index : plan now uses the index
+EXPLAIN QUERY PLAN
+SELECT * FROM assignments WHERE emp_id = 10;
++----+--------+---------+----------------------------------------------------------+
+| id | parent | notused | detail                                                   |
++----+--------+---------+----------------------------------------------------------+
+|  3 |      0 |       0 | SEARCH assignments USING INDEX idx_assign_emp (emp_id=?) |
++----+--------+---------+----------------------------------------------------------+
+1 row(s) returned in 0.0 ms
